@@ -1,5 +1,7 @@
 # 🌿 Mood & Health Journal (V1.1)
 
+[![tests](https://github.com/M4meShibA/mood-journal-app/actions/workflows/tests.yml/badge.svg)](https://github.com/M4meShibA/mood-journal-app/actions/workflows/tests.yml)
+
 心と体の状態、睡眠、服用中の薬を記録・可視化し、自分自身の状態を客観的に把握するためのWebアプリケーションです。
 「使いやすさ」と「データの安全性」を最優先に、Flaskで設計・開発しました。
 
