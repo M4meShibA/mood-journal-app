@@ -35,6 +35,7 @@
 
     <!-- 登録フォーム -->
     <form class="card" action="/meds/add" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <h3 style="margin-top: 0;">薬を登録する</h3>
         <label for="name">薬の名前</label>
         <input type="text" id="name" name="name" required>
@@ -67,6 +68,7 @@
         </div>
 
         <form action="/meds/update/{{ m[0] }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label>量・飲み方</label>
             <input type="text" name="dose" value="{{ m[2] or '' }}">
 
@@ -84,6 +86,7 @@
         </form>
 
         <form action="/meds/delete/{{ m[0] }}" method="POST" onsubmit="return confirm('この薬を削除しますか？');" style="margin-top: 10px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-del">削除</button>
         </form>
     </div>

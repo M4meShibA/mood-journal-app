@@ -85,6 +85,7 @@
         
         <!-- 更新用ルートにID付きで送信 -->
         <form action="/update/{{ log[0] }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="form-group">
                 <label for="date">日付</label>
                 <input type="date" id="date" name="date" value="{{ log[1] }}" required>

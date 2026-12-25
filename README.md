@@ -54,6 +54,7 @@
 ### 2. 公開を想定した設定
 * **秘密鍵の環境変数化：** `SECRET_KEY` をコードに書かず、環境変数から読み込む。本番環境で未設定なら起動しない。
 * **Cookieの設定：** 本番では `Secure` / `HttpOnly` / `SameSite=Lax` を有効化。
+* **CSRF対策：** `Flask-WTF` で、ログイン・ログアウトも含むすべてのPOSTにトークンの確認を付け、外部サイトからの勝手な送信を拒否。
 * **デバッグモードの制御：** 環境変数 `FLASK_DEBUG=1` のときだけ有効。
 * **DBパスの固定：** サーバー上でも迷子にならないよう、`app.py` と同じ場所の絶対パスで指定。
 * **バックアップ：** `backup.py` でSQLiteのバックアップ機能を使い、世代管理しながらコピー。
@@ -94,7 +95,7 @@
 
 ```bash
 # 依存パッケージのインストール
-pip install Flask
+pip install -r requirements.txt
 
 # 起動
 python app.py
@@ -103,6 +104,7 @@ python app.py
 * 手元でデバッグしたいとき: `FLASK_DEBUG=1 python app.py`
 * 公開するときは、環境変数 `SECRET_KEY`（ランダムな文字列）と `APP_ENV=production` を設定してください。
 * バックアップ: `python backup.py`
+* テスト: `python -m unittest discover -s tests`（一時的なDBを使うので、自分の記録には触れない。GitHubにpushしたときも自動で動く）
 
 ---
 
@@ -112,6 +114,9 @@ python app.py
 mood-journal-app/
 ├── app.py                 # Flaskアプリ本体（ルーティング・メインロジック）
 ├── backup.py              # DBバックアップ用スクリプト
+├── requirements.txt       # 依存パッケージ
+├── tests/
+│   └── test_csrf.py       # CSRF対策のテスト
 ├── README.md              # プロジェクトドキュメント
 ├── .gitignore             # Git管理除外設定（.env、.db、キャッシュなど）
 ├── static/
@@ -121,6 +126,7 @@ mood-journal-app/
     ├── sign.html          # 新規登録画面
     ├── journal.html       # 記録入力・グラフ・一覧・現在のお薬
     ├── edit.html          # 記録の編集画面
+    ├── csrf_error.html    # トークンが合わないときの画面
     └── meds.html          # お薬の管理画面
 ```
 
@@ -128,7 +134,6 @@ mood-journal-app/
 
 ## 🔧 今後の改善予定
 
-* **CSRF対策：** Flask-WTFなどを導入して、フォーム送信の安全性を高める。
 * **保守性の向上：** DBの結果をタプルのインデックス（`log[5]`）で扱っているため、`sqlite3.Row` を導入し、`log['rating']` のように名前で参照できるようにする。
 * **コードの整理：** `save` と `update` の重複部分を関数にまとめる。
 * **薬の量の変更履歴：** 量を変えた日を記録し、体調・睡眠のグラフに重ねて表示する。

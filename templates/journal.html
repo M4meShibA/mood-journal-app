@@ -32,9 +32,12 @@
             {% if session.get('username') %}
             <div style="display: flex; align-items: center; gap: 15px; background-color: #1e293b; padding: 8px 16px; border-radius: 8px; border: 1px solid #334155;">
                 <span style="font-size: 0.9rem; color: #f8fafc;"><strong>{{ session.get('username') }}</strong> さん</span>
-                <a href="/logout" style="background-color: #ef4444; color: white; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; transition: background-color 0.2s;">
-                    ログアウト
-                </a>
+                <form action="/logout" method="POST" style="margin: 0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" style="background-color: #ef4444; color: white; border: none; cursor: pointer; font-family: inherit; line-height: inherit; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; transition: background-color 0.2s;">
+                        ログアウト
+                    </button>
+                </form>
                 <a href="/meds" style="background-color: #38bdf8; color: #0f172a; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold;">💊 お薬</a>
             </div>
             {% endif %}
@@ -79,6 +82,7 @@
 
             <!-- ② 記録を入力するフォーム -->
             <form class="diary-card" action="/save" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 
                 <!-- 日付選択 -->
                 <div class="form-group">
@@ -150,6 +154,7 @@
                             編集
                         </a>
                         <form action="/delete/{{ log[0] }}" method="POST" onsubmit="return confirm('本当にこの記録を削除しますか？');" style="margin: 0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" style="background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: bold;">
                                 削除
                             </button>

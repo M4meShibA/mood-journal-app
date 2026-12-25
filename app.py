@@ -1,6 +1,7 @@
 import os
 import sqlite3
 from flask import Flask, redirect, render_template, request, url_for, session, flash
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import date as dt_date
 
@@ -21,9 +22,15 @@ app.config["SESSION_COOKIE_SECURE"] = IS_PRODUCTION
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
+# CSRF対策：POSTはすべて、画面に埋め込んだトークンと一致しないと受け付けない
+# トークンはログイン中ずっと有効にする（既定の1時間だと、日記を長く書いたときに保存できなくなる）
+app.config["WTF_CSRF_TIME_LIMIT"] = None
+CSRFProtect(app)
+
 # DBはこのファイルと同じ場所の絶対パスにする（サーバー上で作業場所が変わっても迷子にならない）
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_NAME = os.path.join(BASE_DIR, "mood_journal.db")
+# テストのときだけ MOOD_DB_PATH で別のDBに切り替える（本物の記録に触れないため）
+DB_NAME = os.environ.get("MOOD_DB_PATH") or os.path.join(BASE_DIR, "mood_journal.db")
 
 
 # データベースの初期化（テーブルがなければ作成）
@@ -73,6 +80,12 @@ def init_db():
 
 # アプリ起動時にデータベースを初期化
 init_db()
+
+
+# トークンが無い・合わないPOSTを受け取ったとき
+@app.errorhandler(CSRFError)
+def handle_csrf_error(error):
+    return render_template("csrf_error.html"), 400
 
 
 # トップページ（入力フォームと過去の記録一覧を表示）
@@ -302,8 +315,8 @@ def signup():
 
     return render_template("sign.html")
 
-# ログアウトルート
-@app.route("/logout")
+# ログアウトルート（外部サイトのリンクや画像で勝手にログアウトさせられないよう、POSTだけ受け付ける）
+@app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     flash("ログアウトしました。", "info")

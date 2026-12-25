@@ -26,6 +26,7 @@
         <h2 style="margin-top: 0; text-align: center; color: #38bdf8;">ログイン</h2>
 
         <form action="/login" method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div>
                 <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem;">ユーザー名</label>
                 <input type="text" name="username" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #334155; background-color: #0f172a; color: #fff; box-sizing: border-box;">
